@@ -1,0 +1,7 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+   <ResourceDictionary.MergedDictionaries>
+    <ui:ThemesDictionary xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" Theme="Dark"/>
+    <ui:ControlsDictionary xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"/>
+    <ResourceDictionary Source="Styles.xaml"/>
+   </ResourceDictionary.MergedDictionaries>
+  </ResourceDictionary>
