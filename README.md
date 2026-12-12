@@ -2,6 +2,10 @@
 
 YouTube 링크를 복사하면 VRChat에서 쓸 수 있도록 앞에 KSync 주소를 자동으로 붙여 줍니다.
 
+[Windows x64 다운로드](https://github.com/Mintori04/VRCLinkConverter/releases/latest/download/VRCLinkConverter.exe) · [릴리스 목록](https://github.com/Mintori04/VRCLinkConverter/releases)
+
+![YouTube 링크를 변환한 메인 화면](docs/main.png)
+
 변환된 링크는 클립보드에 바로 저장됩니다.
 
 ```text
@@ -40,6 +44,10 @@ https://ksync.arcanescripts.com/custom/redir-url?videoUrl=https://youtu.be/-QxO5
 
 링크 변환은 PC에서 처리합니다. 프로그램은 복사한 내용을 서버로 보내거나 복사 기록을 저장하지 않습니다. 변환된 링크를 플레이어에서 열면 원본 주소와 그 안에 포함된 정보가 리다이렉트 서버로 전달됩니다.
 
+다른 앱이 클립보드 기록이나 기기 간 동기화 여부를 지정한 항목은 자동 변환하지 않습니다. 직접 변환해 복사하면 새 일반 텍스트로 저장됩니다.
+
+VRC Link Converter는 개인이 만든 비공식 도구입니다. VRChat, YouTube, KSync에서 제공하거나 운영하는 프로그램이 아닙니다.
+
 ## 빌드
 
 .NET 10 기반의 WPF 프로젝트입니다. [WPF UI](https://github.com/lepoco/wpfui)와 [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet)을 사용합니다.
@@ -71,3 +79,7 @@ dotnet run --project Tests -c Release -- --isolated
 # 앱 시작 및 종료 확인 (실행 중인 VRC Link Converter를 먼저 종료)
 dotnet run --project Tests -c Release -- --isolated --app
 ```
+
+## 라이선스
+
+[MIT](LICENSE) · [외부 라이브러리 및 런타임 고지](THIRD-PARTY-NOTICES.txt)

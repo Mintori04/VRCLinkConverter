@@ -11,5 +11,10 @@ public partial class SettingsWindow : Window
         DataContext = viewModel;
         SourceInitialized += (_, _) => MainWindow.DarkCaption(this);
         viewModel.Saved += Close;
+        Closed += (_, _) =>
+        {
+            viewModel.Saved -= Close;
+            viewModel.Dispose();
+        };
     }
 }

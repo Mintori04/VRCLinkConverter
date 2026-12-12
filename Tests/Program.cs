@@ -107,7 +107,6 @@ internal static class Program
         Check(service.Enable(true), "listener");
         var settings = new SettingsWindow(new SettingsViewModel(model));
         settings.Show();
-        Render(window, "main");
         Render(settings, "settings");
         settings.Close();
         int events = 0;
@@ -115,9 +114,21 @@ internal static class Program
         Clipboard.SetText(Short);
         Pump();
         Check(Clipboard.GetText() == AppSettings.DefaultServer + Short && events == 1, "auto and no loop");
+        Render(window, "main");
         model.CopyCommand.Execute(Short);
         Pump();
         Check(Clipboard.GetText() == Short && events == 1, "copy original");
+        foreach (var format in new[] { "ExcludeClipboardContentFromMonitorProcessing",
+            "CanIncludeInClipboardHistory", "CanUploadToCloudClipboard" })
+        {
+            var data = new DataObject();
+            data.SetText(Short);
+            data.SetData(format, new MemoryStream(BitConverter.GetBytes(0)));
+            Clipboard.SetDataObject(data, true);
+            Pump();
+            Check(Clipboard.ContainsData(format) && Clipboard.GetText() == Short && events == 1,
+                $"keep protected clipboard: {format}");
+        }
         Clipboard.SetFileDropList(new System.Collections.Specialized.StringCollection { Environment.ProcessPath! });
         Pump();
         Check(Clipboard.ContainsFileDropList(), "file");
@@ -138,14 +149,28 @@ internal static class Program
         Pump();
         Check(copy.Result && service.Paste().Result == "retry", "retry");
         service.Enable(false);
+        Check(OpenClipboard(0), "lock before manual copy");
+        var pending = service.Copy("pending");
+        CloseClipboard();
+        Clipboard.SetText("newer");
+        Pump();
+        Check(pending.IsCompletedSuccessfully && !pending.Result && Clipboard.GetText() == "newer",
+            "manual retry preserves newer clipboard with monitoring off");
         Clipboard.SetText(Short);
         Pump();
         Check(Clipboard.GetText() == Short, "off");
         model.PasteCommand.Execute(null);
         model.ConvertCommand.Execute(null);
         Check(Clipboard.GetText() == AppSettings.DefaultServer + Short, "manual conversion");
-        model.Toggle();
-        Check(!model.Settings.Monitor, "toggle off");
+        using (var draft = new SettingsViewModel(model))
+        {
+            draft.Draft.Notify = true;
+            model.Toggle();
+            Check(!model.Settings.Monitor && !draft.Monitor, "tray updates open settings");
+            draft.SaveCommand.Execute(null);
+            Check(!service.Enabled && !model.Settings.Monitor && model.Settings.Notify,
+                "saving another setting preserves tray change");
+        }
         model.Toggle();
         Check(service.Enabled && model.Settings.Monitor, "toggle on");
         window.Close();
@@ -172,11 +197,14 @@ internal static class Program
 
     private static void Render(Window window, string name)
     {
-        ((System.Windows.Controls.ScrollViewer)window.Content).Background = window.Background;
         window.UpdateLayout();
         var visual = (FrameworkElement)window.Content;
         var bitmap = new RenderTargetBitmap((int)visual.ActualWidth, (int)visual.ActualHeight,
             96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+        var background = new System.Windows.Media.DrawingVisual();
+        using (var context = background.RenderOpen())
+            context.DrawRectangle(window.Background, null, new Rect(visual.RenderSize));
+        bitmap.Render(background);
         bitmap.Render(visual);
         var png = new PngBitmapEncoder();
         png.Frames.Add(BitmapFrame.Create(bitmap));
